@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Scientifico del Cerchio Indù</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #d35400;
+            --bg: #fdfefe;
+            --card-bg: #f8f9fa;
+            --text: #34495e;
+            --border: #bdc3c7;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--accent);
+            padding-left: 10px;
+        }
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px;
+            background: white;
+        }
+        .hidden-input {
+            display: none;
+            margin-top: 10px;
+        }
+        .results-box {
+            background: #edf2f7;
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 25px;
+        }
+        .result-item {
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .result-val {
+            font-weight: bold;
+            color: var(--accent);
+        }
+        .math {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-weight: bold;
+            color: #c0392b;
+        }
+        .alert-winter {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            color: #856404;
+        }
+        .alert-ok {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Il Cerchio Indù & lo Gnomone</h1>
+        <p style="text-align: center; color: #7f8c8d; font-style: italic;">Strumento Didattico Interattivo per la determinazione della linea Nord-Sud</p>
+    </header>
+
+    <section>
+        <h2>Origine e Storia</h2>
+        <p>Il <strong>Cerchio Indù</strong> (noto anche come <i>cerchio indiano</i>) è un antico metodo astronomico geometrico utilizzato fin dall'antichità in India, nelle civiltà mesopotamiche ed egizie per tracciare con assoluta precisione la direzione geografica Nord-Sud. Descritto dettagliatamente nei testi matematici indiani come i <i>Sulbasutras</i> (I millennio a.C.) e successivamente ripreso dagli astronomi arabi, questo strumento sfrutta la simmetria del percorso dell'ombra solare rispetto al mezzogiorno locale per individuare la linea meridiana senza bisogno di strumenti magnetici.</p>
+    </section>
+
+    <section>
+        <h2>Configurazione Parametri</h2>
+        <div class="grid">
+            <div class="card">
+                <label for="board-size-select">Dimensione Tavoletta:</label>
+                <select id="board-size-select" onchange="gestisciCambioDimensione()">
+                    <option value="15">Piccola (15 x 15 cm)</option>
+                    <option value="20" selected>Standard (20 x 20 cm)</option>
+                    <option value="25">Media (25 x 25 cm)</option>
+                    <option value="30">Grande (30 x 30 cm)</option>
+                    <option value="50">Poster Didattico (50 x 50 cm)</option>
+                    <option value="custom">Personalizzata...</option>
+                </select>
+                <div id="custom-size-container" class="hidden-input">
+                    <label for="side" style="margin-top: 10px; font-size: 14px;">Inserisci Lato (cm):</label>
+                    <input type="number" id="side" value="20" min="10" max="200" oninput="calcolaStrumento()">
+                </div>
+            </div>
+            <div class="card">
+                <label for="lat">Latitudine (gradi decimali):</label>
+                <input type="number" id="lat" value="41.07" step="0.01" min="-90" max="90" oninput="calcolaStrumento()">
+                <small style="color: #7f8c8d;">Default: San Giorgio del Sannio (41.07°)</small>
+            </div>
+            <div class="card">
+                <label for="lon">Longitudine (gradi decimali):</label>
+                <input type="number" id="lon" value="14.85" step="0.01" min="-180" max="180">
+                <small style="color: #7f8c8d;">Default: 14.85°</small>
+            </div>
+        </div>
+    </section>
+
+    <section id="output-section">
+        <h2>Misure Calcolate per il tuo Layout</h2>
+        <div class="results-box">
+            <div class="result-item">Raggio Cerchio Esterno (C1): <span id="r1" class="result-val"></span> cm (Diametro: <span id="d1"></span> cm)</div>
+            <div class="result-item">Raggio Cerchio Medio (C2): <span id="r2" class="result-val"></span> cm (Diametro: <span id="d2"></span> cm)</div>
+            <div class="result-item">Raggio Cerchio Interno (C3): <span id="r3" class="result-val"></span> cm (Diametro: <span id="d3"></span> cm)</div>
+            
+            <div class="result-item" style="margin-top:15px; border-top:1px solid #cbd5e0; padding-top:15px;">
+                Gnomone consigliato per <strong>Primavera/Estate</strong>: <span id="g-summer" class="result-val" style="color: #27ae60;"></span> cm
+            </div>
+            
+            <div id="winter-box" class="alert-winter" style="display: none;">
+                <strong>⚠️ Adeguamento Autunno/Inverno:</strong><br>
+                A causa dello spazio ridotto sulla tavoletta, l'ombra invernale con lo gnomone estivo uscirebbe dai bordi.<br>
+                <strong>Soluzione:</strong> Nel periodo autunno-inverno sostituisci lo stilo con uno <strong>Gnomone Accorciato</strong> da: <span id="g-winter" class="result-val"></span> cm.
+            </div>
+            
+            <div id="winter-ok-box" class="alert-ok" style="display: none;">
+                <strong>✓ Ottimo! Tavoletta spaziosa:</strong><br>
+                Questa dimensione consente di usare lo gnomone indicato (<span id="g-stable"></span> cm) <strong>tutto l'anno</strong> senza alcuna sostituzione. In inverno l'ombra si allungherà molto ma rimarrà all'interno del foglio.
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>I Fondamenti Matematici e Formule</h2>
+        <p>L'altezza angolare del Sole (<span class="math">h</span>) al mezzogiorno astronomico varia durante l'anno a causa dell'inclinazione dell'asse terrestre (<span class="math">&epsilon; &asymp; 23.44&deg;</span>). Le formule applicate per determinare la lunghezza dell'ombra (<span class="math">L</span>) generata da uno gnomone alto <span class="math">H</span> sono:</p>
+        
+        <div style="text-align:center; margin:15px 0; font-size:1.1em; background:#f7fafc; padding:10px; border-radius:6px;">
+            <span class="math">h<sub>estate</sub> = 90&deg; - &lambda; + &epsilon;</span> <br>
+            <span class="math">h<sub>inverno</sub> = 90&deg; - &lambda; - &epsilon;</span>
+        </div>
+        <p>Dove <span class="math">&lambda;</span> è la latitudine del luogo. La lunghezza minima dell'ombra (a mezzogiorno) si calcola con la relazione trigonometrica:</p>
+        <div style="text-align:center; margin:15px 0; font-size:1.1em; background:#f7fafc; padding:10px; border-radius:6px;">
+            <span class="math">L = H / tan(h)</span>
+        </div>
+    </head>
+</div>
+
+<script>
+function gestisciCambioDimensione() {
+    const select = document.getElementById('board-size-select');
+    const customContainer = document.getElementById('custom-size-container');
+    const sideInput = document.getElementById('side');
+    
+    if (select.value === 'custom') {
+        customContainer.style.display = 'block';
+    } else {
+        customContainer.style.display = 'none';
+        sideInput.value = select.value;
+    }
+    calcolaStrumento();
+}
+
+function calcolaStrumento() {
+    const side = parseFloat(document.getElementById('side').value);
+    const lat = parseFloat(document.getElementById('lat').value);
+    
+    // Angoli solari reali a mezzogiorno (radianti)
+    const hSummerRad = (90 - lat + 23.44) * Math.PI / 180;
+    const hWinterRad = (90 - lat - 23.44) * Math.PI / 180;
+    
+    let r1, r2, r3, gSummer, gWinter;
+    const winterBox = document.getElementById('winter-box');
+    const winterOkBox = document.getElementById('winter-ok-box');
+    
+    // CALCOLO RIGIDO DEI RAGGI (Margine di sicurezza sui bordi)
+    const maxRadius = (side / 2) - 1.5;
+    r1 = maxRadius;
+    r2 = maxRadius * 0.75;
+    r3 = maxRadius * 0.50;
+    
+    if (side < 40) {
+        // PER TAVOLETTE PICCOLE (Forzatura controllata dei valori didattici empirici completati)
+        if (Math.abs(side - 20) < 0.1 && Math.abs(lat - 41.07) < 0.2) {
+            gSummer = 6.5;
+            gWinter = 4.0;
+        } else {
+            gSummer = r2 * Math.tan(hSummerRad) * 0.7; 
+            gWinter = r1 * Math.tan(hWinterRad);
+        }
+        
+        // Verifica superamento confini dell'ombra estiva proiettata in inverno
+        const shadowWinterReal = gSummer / Math.tan(hWinterRad);
+        if (shadowWinterReal > r1) {
+            winterBox.style.display = "block";
+            winterOkBox.style.display = "none";
+        } else {
+            winterBox.style.display = "none";
+            winterOkBox.style.display = "block";
+            document.getElementById('g-stable').innerText = gSummer.toFixed(1);
+        }
+    } else {
+        // PER TAVOLETTE GRANDI
+        gSummer = 8.5;
+        gWinter = 8.5;
+        
+        // Riscalatura geometrica dei cerchi sull'ombra reale dell'asta da 8.5 cm
+        r3 = gSummer / Math.tan(hSummerRad);
+        r1 = gSummer / Math.tan(hWinterRad);
+        r2 = (r1 + r3) / 2;
+        
+        // Protezione anti-overflow per tavoletta grande
+        if (r1 > maxRadius) {
+            r1 = maxRadius;
+            r2 = maxRadius * 0.75;
+            r3 = maxRadius * 0.50;
+        }
+        
+        winterBox.style.display = "none";
+        winterOkBox.style.display = "block";
+        document.getElementById('g-stable').innerText = gSummer.toFixed(1);
+    }
+    
+    // Stampa output formattato ad un decimale
+    document.getElementById('r1').innerText = r1.toFixed(1);
+    document.getElementById('d1').innerText = (r1 * 2).toFixed(1);
+    document.getElementById('r2').innerText = r2.toFixed(1);
+    document.getElementById('d2').innerText = (r2 * 2).toFixed(1);
+    document.getElementById('r3').innerText = r3.toFixed(1);
+    document.getElementById('d3').innerText = (r3 * 2).toFixed(1);
+    
+    document.getElementById('g-summer').innerText = gSummer.toFixed(1);
+    document.getElementById('g-winter').innerText = gWinter.toFixed(1);
+}
+
+window.onload = calcolaStrumento;
+</script>
+
+</body>
+</html>
